@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>生命格子 ✨ Life Grid</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --accent:#ff6eb4;
+  --accent2:#a78bfa;
+  --accent3:#60d9fa;
+  --bg:linear-gradient(160deg,#ffecd2 0%,#fcb69f 30%,#ffeaa7 60%,#dfe9f3 100%);
+}
+body{
+  font-family:'Nunito','Microsoft JhengHei','PingFang TC',sans-serif;
+  min-height:100vh;
+  background:var(--bg);
+  transition:background 1.4s ease;
+  overflow-x:hidden;
+}
+
+/* ===== 漂浮愛心泡泡 ===== */
+.floating-dots{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden;}
+.dot{position:absolute;border-radius:50%;animation:floatUp linear infinite;}
+@keyframes floatUp{
+  0%{transform:translateY(100vh) scale(0) rotate(0deg);opacity:0;}
+  10%{opacity:0.18;}90%{opacity:0.14;}
+  100%{transform:translateY(-60px) scale(1) rotate(360deg);opacity:0;}
+}
+
+/* ===== 閃爍星星背景 ===== */
+.stars-bg{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;}
+.star-twinkle{
+  position:absolute;border-radius:50%;
+  background:#fff;animation:twinkle ease-in-out infinite;
+}
+@keyframes twinkle{
+  0%,100%{opacity:0.1;transform:scale(0.6);}
+  50%{opacity:0.9;transform:scale(1.2);}
+}
+
+/* ===== PAGE 1 ===== */
+#page1{
+  min-height:100vh;position:relative;z-index:1;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:30px 16px;
+  transition:opacity 0.8s ease,transform 0.8s ease;
+}
+#page1.fade-out{opacity:0;transform:translateY(-50px) scale(0.96);pointer-events:none;}
+
+/* 標題區 */
+.hero-title{
+  text-align:center;margin-bottom:28px;
+  animation:bounceIn 0.7s cubic-bezier(.36,.07,.19,.97) both;
+}
+@keyframes bounceIn{
+  0%{opacity:0;transform:scale(0.5) translateY(30px);}
+  70%{transform:scale(1.08) translateY(-6px);}
+  100%{opacity:1;transform:scale(1) translateY(0);}
+}
+.hero-emoji{
+  font-size:4rem;display:block;margin-bottom:6px;
+  animation:wobble 3s ease-in-out infinite;
+}
+@keyframes wobble{
+  0%,100%{transform:rotate(-4deg) scale(1);}
+  25%{transform:rotate(4deg) scale(1.05);}
+  50%{transform:rotate(-2deg) scale(1);}
+  75%{transform:rotate(3deg) scale(1.03);}
+}
+.hero-title h1{
+  font-size:2.8rem;font-weight:900;letter-spacing:-1px;
+  background:linear-gradient(135deg,#ff6eb4,#a78bfa,#60d9fa);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  margin-bottom:6px;
+  text-shadow:none;
+  filter:drop-shadow(0 2px 8px rgba(167,139,250,0.3));
+}
+.hero-title p{
+  color:#a07070;font-size:0.92rem;font-weight:600;
+  background:rgba(255,255,255,0.6);
+  border-radius:20px;display:inline-block;padding:4px 16px;
+}
+
+/* 主卡片 */
+.form-card{
+  background:rgba(255,255,255,0.88);
+  backdrop-filter:blur(20px);
+  border-radius:36px;
+  padding:40px 38px 36px;
+  max-width:600px;width:100%;
+  box-shadow:0 8px 0 #f9b7d5, 0 20px 60px rgba(255,110,180,0.2), 0 40px 80px rgba(0,0,0,0.1);
+  border:3px solid rgba(255,255,255,0.9);
+  position:relative;overflow:hidden;
+  animation:slideUp 0.6s 0.2s cubic-bezier(.23,1,.32,1) both;
+}
+@keyframes slideUp{
+  from{opacity:0;transform:translateY(40px);}
+  to{opacity:1;transform:translateY(0);}
+}
+.form-card::before{
+  content:'';position:absolute;top:-60px;right:-60px;
+  width:180px;height:180px;border-radius:50%;
+  background:linear-gradient(135deg,rgba(255,110,180,0.12),rgba(167,139,250,0.12));
+  pointer-events:none;
+}
+.form-card::after{
+  content:'';position:absolute;bottom:-40px;left:-40px;
+  width:140px;height:140px;border-radius:50%;
+  background:linear-gradient(135deg,rgba(96,217,250,0.1),rgba(255,234,167,0.1));
+  pointer-events:none;
+}
+@media(max-width:520px){.form-card{padding:28px 20px 24px;border-radius:28px;}}
+
+/* 欄位標籤 */
+.field{margin-bottom:18px;position:relative;}
+.field label{
+  display:flex;align-items:center;gap:6px;
+  font-size:0.88rem;color:#8060a0;font-weight:800;
+  margin-bottom:8px;letter-spacing:0.5px;
+}
+.field label .licon{font-size:1rem;}
+
+/* 輸入框 */
+.field input{
+  width:100%;padding:14px 18px;
+  border:2.5px solid #f0dff0;border-radius:18px;
+  font-size:1rem;outline:none;
+  transition:all 0.25s;font-family:inherit;
+  background:#fff9fd;color:#444;font-weight:600;
+  box-shadow:inset 0 2px 6px rgba(200,150,200,0.1);
+}
+.field input:focus{
+  border-color:#ff6eb4;
+  box-shadow:0 0 0 4px rgba(255,110,180,0.12), inset 0 2px 6px rgba(200,150,200,0.1);
+  background:#fff;
+}
+
+/* 性別按鈕 */
+.gender-row{display:flex;gap:10px;}
+.gender-btn{
+  flex:1;padding:13px 8px;
+  border:2.5px solid #f0dff0;border-radius:18px;
+  background:#fff9fd;cursor:pointer;
+  font-size:0.95rem;font-family:inherit;font-weight:700;
+  transition:all 0.2s;color:#b090c0;
+}
+.gender-btn:hover{
+  border-color:#ffb3d9;background:#fff0f8;
+  transform:translateY(-2px);
+  box-shadow:0 4px 12px rgba(255,110,180,0.15);
+}
+.gender-btn.active{
+  border-color:#ff6eb4;
+  background:linear-gradient(135deg,rgba(255,110,180,0.1),rgba(167,139,250,0.1));
+  color:#d040a0;
+  box-shadow:0 4px 16px rgba(255,110,180,0.25);
+  transform:translateY(-1px);
+}
+
+/* 圖案選擇 */
+.pattern-section{margin-bottom:18px;}
+.pattern-label{
+  display:flex;align-items:center;gap:6px;
+  font-size:0.88rem;color:#8060a0;font-weight:800;
+  margin-bottom:12px;letter-spacing:0.5px;
+}
+.pattern-grid{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:10px;
+}
+@media(max-width:440px){.pattern-grid{grid-template-columns:repeat(4,1fr);gap:8px;}}
+
+.pattern-option{
+  display:flex;flex-direction:column;align-items:center;
+  padding:12px 6px 10px;
+  border:2.5px solid #f0dff0;border-radius:22px;
+  cursor:pointer;transition:all 0.22s;
+  background:#fff9fd;
+  position:relative;overflow:hidden;
+}
+.pattern-option::before{
+  content:'';position:absolute;inset:0;border-radius:20px;
+  background:linear-gradient(135deg,rgba(255,110,180,0.07),rgba(167,139,250,0.07));
+  opacity:0;transition:opacity 0.2s;
+}
+.pattern-option:hover{
+  transform:translateY(-4px) scale(1.04);
+  border-color:#ffa0cc;
+  box-shadow:0 8px 24px rgba(255,110,180,0.2);
+}
+.pattern-option:hover::before{opacity:1;}
+.pattern-option.selected{
+  border-color:#ff6eb4;
+  background:linear-gradient(135deg,#fff0f9,#f5f0ff);
+  transform:translateY(-3px) scale(1.04);
+  box-shadow:0 0 0 3px rgba(255,110,180,0.2), 0 8px 24px rgba(255,110,180,0.25);
+}
+.pattern-option canvas{width:58px;height:58px;display:block;}
+.pattern-option span{
+  font-size:0.72rem;color:#b090c0;margin-top:6px;
+  font-weight:700;text-align:center;
+}
+.pattern-option.selected span{color:#d040a0;}
+
+/* 選中勾勾 */
+.pattern-option.selected::after{
+  content:'✓';position:absolute;top:5px;right:7px;
+  font-size:0.65rem;font-weight:900;
+  color:#fff;background:#ff6eb4;
+  width:16px;height:16px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  line-height:16px;text-align:center;
+}
+
+/* 送出按鈕 */
+.submit-btn{
+  width:100%;padding:17px;
+  background:linear-gradient(135deg,#ff8dc7,#ff6eb4,#d070f0);
+  color:#fff;border:none;border-radius:22px;
+  font-size:1.15rem;font-weight:900;cursor:pointer;
+  margin-top:6px;font-family:inherit;
+  transition:all 0.22s;letter-spacing:1px;
+  box-shadow:0 6px 0 #d94fa0, 0 10px 30px rgba(255,110,180,0.35);
+  position:relative;overflow:hidden;
+}
+.submit-btn::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,0.25),transparent);
+  border-radius:22px;
+}
+.submit-btn:hover{
+  transform:translateY(-3px);
+  box-shadow:0 9px 0 #d94fa0, 0 18px 40px rgba(255,110,180,0.45);
+}
+.submit-btn:active{transform:translateY(2px);box-shadow:0 3px 0 #d94fa0,0 6px 20px rgba(255,110,180,0.3);}
+
+/* ===== PAGE 2 ===== */
+#page2{
+  display:none;min-height:100vh;
+  padding:0 0 60px;
+  position:relative;z-index:1;
+  opacity:0;transition:opacity 0.8s ease;
+}
+#page2.visible{opacity:1;}
+
+/* 頂部英雄區塊 */
+.p2-hero{
+  text-align:center;
+  padding:36px 16px 28px;
+  position:relative;
+}
+.p2-animal-badge{
+  width:90px;height:90px;
+  border-radius:50%;
+  background:rgba(255,255,255,0.3);
+  backdrop-filter:blur(10px);
+  border:4px solid rgba(255,255,255,0.6);
+  margin:0 auto 14px;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 8px 0 rgba(0,0,0,0.08), 0 12px 30px rgba(0,0,0,0.12);
+  animation:animalBounce 2.5s ease-in-out infinite;
+  overflow:hidden;
+}
+@keyframes animalBounce{
+  0%,100%{transform:translateY(0) scale(1);}
+  50%{transform:translateY(-6px) scale(1.04);}
+}
+.p2-animal-badge canvas{width:68px;height:68px;display:block;}
+
+.p2-hero h2{
+  font-size:2rem;font-weight:900;color:#fff;
+  text-shadow:0 3px 0 rgba(0,0,0,0.12), 0 6px 20px rgba(0,0,0,0.15);
+  margin-bottom:6px;letter-spacing:-0.5px;
+}
+.p2-hero-sub{
+  font-size:0.82rem;color:rgba(255,255,255,0.88);
+  font-weight:600;background:rgba(0,0,0,0.1);
+  display:inline-block;padding:4px 14px;border-radius:20px;
+}
+
+/* 進度條區塊 */
+.progress-wrap{
+  max-width:680px;margin:0 auto 20px;padding:0 16px;
+}
+.progress-bar-bg{
+  height:14px;border-radius:10px;
+  background:rgba(255,255,255,0.25);
+  border:2px solid rgba(255,255,255,0.4);
+  overflow:hidden;position:relative;
+}
+.progress-bar-fill{
+  height:100%;border-radius:8px;
+  background:rgba(255,255,255,0.85);
+  transition:width 1.2s cubic-bezier(.23,1,.32,1);
+  position:relative;overflow:hidden;
+}
+.progress-bar-fill::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.5),transparent);
+  animation:shimmer 2s ease-in-out infinite;
+}
+@keyframes shimmer{0%{transform:translateX(-100%);}100%{transform:translateX(200%);}}
+.progress-labels{
+  display:flex;justify-content:space-between;
+  margin-top:6px;font-size:0.72rem;
+  color:rgba(255,255,255,0.8);font-weight:700;
+}
+
+/* 統計卡片 */
+.stats-row{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;margin:0 auto 20px;
+  max-width:680px;padding:0 16px;
+}
+.stat-box{
+  background:rgba(255,255,255,0.22);
+  backdrop-filter:blur(16px);
+  border:2.5px solid rgba(255,255,255,0.45);
+  padding:14px 8px 12px;border-radius:22px;
+  text-align:center;color:#fff;
+  box-shadow:0 4px 0 rgba(0,0,0,0.06), 0 8px 20px rgba(0,0,0,0.08);
+  transition:transform 0.2s,box-shadow 0.2s;
+  position:relative;overflow:hidden;
+}
+.stat-box::before{
+  content:'';position:absolute;top:-20px;right:-20px;
+  width:60px;height:60px;border-radius:50%;
+  background:rgba(255,255,255,0.08);
+}
+.stat-box:hover{transform:translateY(-4px);box-shadow:0 8px 0 rgba(0,0,0,0.06),0 16px 30px rgba(0,0,0,0.12);}
+.stat-box .stat-icon{font-size:1.2rem;margin-bottom:4px;display:block;}
+.stat-box .num{
+  font-size:1.5rem;font-weight:900;letter-spacing:-0.5px;
+  text-shadow:0 2px 6px rgba(0,0,0,0.12);display:block;
+}
+.stat-box .lbl{font-size:0.65rem;opacity:0.9;margin-top:3px;font-weight:700;display:block;}
+
+/* Canvas 外框 */
+.canvas-outer{
+  max-width:980px;margin:0 auto;padding:0 12px;
+}
+.canvas-card{
+  background:rgba(255,255,255,0.15);
+  backdrop-filter:blur(10px);
+  border:2.5px solid rgba(255,255,255,0.35);
+  border-radius:28px;
+  padding:14px;
+  box-shadow:0 8px 0 rgba(0,0,0,0.08), 0 20px 50px rgba(0,0,0,0.15);
+}
+.canvas-wrap{display:flex;justify-content:center;overflow-x:auto;}
+#lifeCanvas{
+  border-radius:16px;display:block;
+  cursor:crosshair;max-width:100%;image-rendering:pixelated;
+}
+
+/* 圖例 */
+.legend{
+  display:flex;justify-content:center;
+  gap:10px;margin-top:14px;flex-wrap:wrap;
+}
+.legend-item{
+  display:flex;align-items:center;gap:6px;
+  color:rgba(255,255,255,0.95);font-size:0.8rem;font-weight:800;
+  background:rgba(255,255,255,0.2);
+  padding:7px 14px;border-radius:20px;
+  backdrop-filter:blur(8px);
+  border:2px solid rgba(255,255,255,0.35);
+  box-shadow:0 2px 8px rgba(0,0,0,0.06);
+}
+.leg-swatch{
+  width:13px;height:13px;border-radius:4px;flex-shrink:0;
+  box-shadow:0 1px 4px rgba(0,0,0,0.15);
+}
+
+/* 引言 */
+.quote-box{
+  text-align:center;margin:18px auto 0;
+  max-width:500px;padding:22px 28px;
+  background:rgba(255,255,255,0.18);
+  backdrop-filter:blur(16px);
+  border:2.5px solid rgba(255,255,255,0.4);
+  border-radius:28px;color:rgba(255,255,255,0.97);
+  font-size:0.9rem;line-height:1.9;font-weight:600;
+  box-shadow:0 4px 0 rgba(0,0,0,0.05), 0 10px 30px rgba(0,0,0,0.08);
+  position:relative;
+}
+.quote-box::before{
+  content:'"';position:absolute;top:-16px;left:50%;transform:translateX(-50%);
+  font-size:3rem;color:rgba(255,255,255,0.5);line-height:1;font-weight:900;
+  font-family:Georgia,serif;
+}
+
+/* Tooltip */
+.tooltip{
+  position:fixed;
+  background:rgba(30,10,60,0.94);
+  color:#fff;padding:10px 16px;
+  border-radius:18px;font-size:0.8rem;font-weight:700;
+  pointer-events:none;z-index:999;display:none;
+  line-height:1.6;
+  box-shadow:0 6px 0 rgba(0,0,0,0.2), 0 12px 30px rgba(0,0,0,0.3);
+  border:1.5px solid rgba(255,255,255,0.2);
+}
+
+/* 音樂按鈕 */
+.music-btn{
+  position:fixed;bottom:22px;right:22px;
+  width:56px;height:56px;
+  background:rgba(255,255,255,0.35);
+  backdrop-filter:blur(12px);
+  border:2.5px solid rgba(255,255,255,0.6);
+  border-radius:50%;font-size:1.4rem;
+  cursor:pointer;transition:all 0.2s;
+  z-index:100;display:none;
+  box-shadow:0 4px 0 rgba(0,0,0,0.1), 0 8px 20px rgba(0,0,0,0.15);
+}
+.music-btn:hover{transform:scale(1.15) rotate(12deg);background:rgba(255,255,255,0.5);}
+
+/* 返回按鈕 */
+.back-btn{
+  position:fixed;top:16px;left:16px;
+  background:rgba(255,255,255,0.28);
+  backdrop-filter:blur(12px);
+  border:2px solid rgba(255,255,255,0.5);
+  color:#fff;padding:9px 18px 9px 14px;border-radius:24px;
+  cursor:pointer;font-size:0.85rem;font-weight:800;
+  font-family:inherit;transition:all 0.2s;
+  display:none;z-index:100;
+  box-shadow:0 3px 0 rgba(0,0,0,0.08), 0 6px 16px rgba(0,0,0,0.1);
+  letter-spacing:0.3px;
+}
+.back-btn:hover{background:rgba(255,255,255,0.42);transform:translateY(-2px);}
+
+
+/* 彩色分隔線 */
+.rainbow-bar{
+  height:4px;border-radius:4px;margin:16px 0;
+  background:linear-gradient(90deg,#ff6eb4,#ffa0d0,#a78bfa,#60d9fa,#ffeaa7,#ff6eb4);
+  background-size:200% 100%;
+  animation:rainbowShift 3s linear infinite;
+}
+@keyframes rainbowShift{0%{background-position:0%;}100%{background-position:200%;}}
+
+/* 自訂提示框 */
+.custom-alert{
+  position:fixed;top:50%;left:50%;
+  transform:translate(-50%,-50%) scale(0.8);
+  background:#fff;padding:24px 32px;border-radius:24px;
+  box-shadow:0 8px 0 #f0c0d8,0 20px 60px rgba(255,110,180,0.3);
+  font-size:1rem;color:#a06080;z-index:9999;
+  transition:all 0.3s cubic-bezier(.36,.07,.19,.97);
+  font-family:inherit;text-align:center;font-weight:800;
+  border:3px solid #ffd6ea;width:min(300px,85vw);
+}
+
+/* ===== 手機觸控提示 ===== */
+.touch-hint{
+  text-align:center;font-size:0.78rem;
+  color:rgba(255,255,255,0.75);font-weight:600;
+  margin-top:8px;display:none;
+}
+
+/* ===== 手機 RWD ===== */
+@media(max-width:600px){
+  #page1{padding:20px 12px 24px;justify-content:flex-start;padding-top:32px;}
+  .hero-emoji{font-size:3rem;}
+  .hero-title{margin-bottom:16px;}
+  .hero-title h1{font-size:2rem;}
+  .hero-title p{font-size:0.78rem;padding:3px 12px;}
+  .form-card{padding:22px 16px 20px;border-radius:26px;box-shadow:0 6px 0 #f9b7d5,0 12px 40px rgba(255,110,180,0.18);}
+  .field{margin-bottom:13px;}
+  .field input{padding:12px 14px;font-size:0.95rem;border-radius:14px;}
+  .field label{font-size:0.8rem;}
+  .gender-btn{padding:10px 4px;font-size:0.82rem;border-radius:14px;}
+  .pattern-grid{grid-template-columns:repeat(5,1fr);gap:6px;}
+  .pattern-option{padding:8px 3px 7px;border-radius:14px;border-width:2px;}
+  .pattern-option canvas{width:42px;height:42px;}
+  .pattern-option span{font-size:0.6rem;margin-top:3px;}
+  .pattern-option.selected::after{width:14px;height:14px;font-size:0.55rem;top:3px;right:4px;line-height:14px;}
+  .rainbow-bar{margin:10px 0;}
+  .submit-btn{padding:14px;font-size:1rem;border-radius:18px;box-shadow:0 5px 0 #d94fa0,0 8px 24px rgba(255,110,180,0.3);}
+  #page2{padding:0 0 80px;}
+  .p2-hero{padding:24px 12px 18px;}
+  .p2-animal-badge{width:72px;height:72px;}
+  .p2-animal-badge canvas{width:54px;height:54px;}
+  .p2-hero h2{font-size:1.4rem;}
+  .p2-hero-sub{font-size:0.72rem;}
+  .progress-wrap{padding:0 12px;margin-bottom:14px;}
+  .progress-bar-bg{height:12px;}
+  .progress-labels{font-size:0.66rem;}
+  .stats-row{grid-template-columns:repeat(2,1fr);gap:8px;padding:0 12px;margin-bottom:14px;}
+  .stat-box{padding:12px 6px 10px;border-radius:18px;}
+  .stat-box .stat-icon{font-size:1rem;}
+  .stat-box .num{font-size:1.25rem;}
+  .stat-box .lbl{font-size:0.62rem;}
+  .canvas-outer{padding:0 10px;}
+  .canvas-card{padding:10px;border-radius:20px;}
+  #lifeCanvas{border-radius:12px;border-width:2px;}
+  .legend{gap:7px;margin-top:10px;}
+  .legend-item{font-size:0.72rem;padding:5px 10px;border-radius:14px;gap:5px;}
+  .leg-swatch{width:10px;height:10px;}
+  .quote-box{padding:14px 16px;border-radius:20px;font-size:0.8rem;line-height:1.7;margin:14px 12px 0 !important;}
+  .touch-hint{display:block !important;}
+  .back-btn{top:10px;left:10px;padding:7px 14px;font-size:0.78rem;}
+  .music-btn{width:46px;height:46px;font-size:1.1rem;bottom:14px;right:14px;}
+}
+
+@media(max-width:380px){
+  .hero-title h1{font-size:1.7rem;}
+  .hero-emoji{font-size:2.6rem;}
+  .form-card{padding:18px 12px 16px;}
+  .pattern-option canvas{width:36px;height:36px;}
+  .pattern-option span{font-size:0.56rem;}
+  .stat-box .num{font-size:1.1rem;}
+  .stat-box .lbl{font-size:0.6rem;}
+}
+</style>
+</head>
+<body>
+
+<div class="floating-dots" id="floatingDots"></div>
+<div class="stars-bg" id="starsBg"></div>
+
+<!-- PAGE 1: INPUT FORM -->
+<div id="page1">
+
+  <div class="hero-title">
+    <span class="hero-emoji">🌱</span>
+    <h1>生命格子</h1>
+    <p>36,500 個小方格，每一格都是你珍貴的一天 ✨</p>
+  </div>
+
+  <div class="form-card">
+    <div class="field">
+      <label><span class="licon">✏️</span> 你的暱稱</label>
+      <input type="text" id="nickname" placeholder="輸入你的暱稱吧～" maxlength="20">
+    </div>
+
+    <div class="field">
+      <label><span class="licon">🎂</span> 生日</label>
+      <input type="date" id="birthday">
+    </div>
+
+    <div class="field">
+      <label><span class="licon">🌸</span> 性別</label>
+      <div class="gender-row">
+        <button class="gender-btn" data-gender="male" onclick="selectGender(this)">♂ 男生</button>
+        <button class="gender-btn" data-gender="female" onclick="selectGender(this)">♀ 女生</button>
+        <button class="gender-btn" data-gender="other" onclick="selectGender(this)">✨ 其他</button>
+      </div>
+    </div>
+
+    <div class="rainbow-bar"></div>
+
+    <div class="pattern-section">
+      <div class="pattern-label"><span class="licon">🎨</span> 選擇你最喜歡的夥伴！</div>
+      <div class="pattern-grid" id="patternGrid"></div>
+    </div>
+
+    <button class="submit-btn" onclick="submitForm()">🌟 探索我的生命格子 →</button>
+  </div>
+</div>
+
+<!-- PAGE 2: LIFE GRID -->
+<div id="page2">
+
+  <!-- 頂部英雄 -->
+  <div class="p2-hero">
+    <div class="p2-animal-badge">
+      <canvas id="heroAnimal" width="100" height="100"></canvas>
+    </div>
+    <h2 id="gridTitle">你的生命格子</h2>
+    <span class="p2-hero-sub" id="gridSubtitle">100 年 × 365 天 = 36,500 個方格</span>
+  </div>
+
+  <!-- 進度條 -->
+  <div class="progress-wrap">
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+    </div>
+    <div class="progress-labels">
+      <span>出生</span>
+      <span id="progressLabel">0%</span>
+      <span>100 歲</span>
+    </div>
+  </div>
+
+  <!-- 統計卡片 -->
+  <div class="stats-row">
+    <div class="stat-box">
+      <span class="stat-icon">📅</span>
+      <span class="num" id="statLived">0</span>
+      <span class="lbl">已過的天數</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-icon">🌟</span>
+      <span class="num" id="statRemain">0</span>
+      <span class="lbl">剩餘天數</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-icon">🚀</span>
+      <span class="num" id="statPercent">0%</span>
+      <span class="lbl">人生進度</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-icon">🎂</span>
+      <span class="num" id="statYears">0</span>
+      <span class="lbl">已走過歲月</span>
+    </div>
+  </div>
+
+  <!-- 格子 -->
+  <div class="canvas-outer">
+    <div class="canvas-card">
+      <div class="canvas-wrap">
+        <canvas id="lifeCanvas"></canvas>
+      </div>
+      <p class="touch-hint" style="color:rgba(255,255,255,0.7);text-align:center;font-size:0.75rem;font-weight:700;margin-top:10px;">👆 點擊格子查看日期</p>
+    </div>
+  </div>
+
+  <!-- 圖例 -->
+  <div class="legend">
+    <div class="legend-item">
+      <div class="leg-swatch" id="legendPast"></div>
+      <span>已過去的日子</span>
+    </div>
+    <div class="legend-item">
+      <div class="leg-swatch" id="legendToday" style="background:rgba(255,255,255,0.9);border:2px solid rgba(255,255,255,0.6);"></div>
+      <span>✨ 今天</span>
+    </div>
+    <div class="legend-item">
+      <div class="leg-swatch" id="legendFuture"></div>
+      <span>未來的日子</span>
+    </div>
+  </div>
+
+  <!-- 引言 -->
+  <div class="quote-box" style="margin:24px 16px 0;max-width:500px;margin-left:auto;margin-right:auto;">
+    「生命中最重要的，不是你活了多少天，<br>而是讓多少天因你而變得有意義。」<br><br>
+    ☁️ 每個深色的格子，都是你寫下的故事。<br>珍惜每一格，珍惜每一天。🌸
+  </div>
+
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+<button class="music-btn" id="musicBtn" onclick="toggleMusic()" title="背景音樂">🎵</button>
+<button class="back-btn" id="backBtn" onclick="goBack()">← 返回</button>
+
+<script>
+// ============================================================
+// PATTERN DEFINITIONS
+// ============================================================
+const PATTERNS = [
+  {id:'bear',   name:'小熊',  color:'#7B4F2E', light:'#F5E0CC', bg:'linear-gradient(135deg,#C8956C 0%,#6B3D20 100%)'},
+  {id:'penguin',name:'企鵝',  color:'#2C4A7C', light:'#E0EEFF', bg:'linear-gradient(135deg,#89c4f4 0%,#2C4A7C 100%)'},
+  {id:'dog',    name:'狗狗',  color:'#B07020', light:'#FFF3DC', bg:'linear-gradient(135deg,#f9d423 0%,#B07020 100%)'},
+  {id:'car',    name:'汽車',  color:'#CC2020', light:'#FFE8E8', bg:'linear-gradient(135deg,#f9a825 0%,#CC2020 100%)'},
+  {id:'monkey', name:'猴子',  color:'#7B3F10', light:'#F0E6DE', bg:'linear-gradient(135deg,#c79081 0%,#7B3F10 100%)'},
+  {id:'rabbit', name:'兔子',  color:'#B84080', light:'#FFE0EE', bg:'linear-gradient(135deg,#fccb90 0%,#B84080 100%)'},
+  {id:'star',   name:'星星',  color:'#7050C0', light:'#F0EAFF', bg:'linear-gradient(135deg,#c471ed 0%,#7050C0 100%)'},
+  {id:'otter',  name:'海獺',  color:'#5C7A3E', light:'#E8F5D8', bg:'linear-gradient(135deg,#96e6a1 0%,#3C6E30 100%)'},
+  {id:'alpaca', name:'羊駝',  color:'#A0784A', light:'#FFF5E8', bg:'linear-gradient(135deg,#f7d9a8 0%,#9B6B35 100%)'},
+  {id:'giraffe',name:'長頸鹿',color:'#C07818', light:'#FFF4DC', bg:'linear-gradient(135deg,#fdd77a 0%,#C07818 100%)'},
+];
+
+// ============================================================
+// DRAW PATTERN ICONS
+// ============================================================
+function drawIcon(ctx, id, s) {
+  const cx = s/2, cy = s/2;
+  ctx.clearRect(0,0,s,s);
+  function fc(x,y,r,fill){ctx.fillStyle=fill;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+  function fe(x,y,rx,ry,rot,fill){ctx.fillStyle=fill;ctx.beginPath();ctx.ellipse(x,y,rx,ry,rot,0,Math.PI*2);ctx.fill();}
+  function as(x,y,r,a1,a2,col,lw){ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.beginPath();ctx.arc(x,y,r,a1,a2);ctx.stroke();}
+  function rr(x,y,w,h,r,fill){
+    ctx.fillStyle=fill;ctx.beginPath();
+    ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.arcTo(x+w,y,x+w,y+r,r);
+    ctx.lineTo(x+w,y+h-r);ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
+    ctx.lineTo(x+r,y+h);ctx.arcTo(x,y+h,x,y+h-r,r);
+    ctx.lineTo(x,y+r);ctx.arcTo(x,y,x+r,y,r);
+    ctx.closePath();ctx.fill();
+  }
+
+  if(id==='bear'){
+    // 小熊
+    fc(cx,cy+s*.02,s*.33,'#8B5E3C');
+    fc(cx-s*.22,cy-s*.24,s*.13,'#8B5E3C');
+    fc(cx+s*.22,cy-s*.24,s*.13,'#8B5E3C');
+    fc(cx-s*.22,cy-s*.24,s*.08,'#D4956A');
+    fc(cx+s*.22,cy-s*.24,s*.08,'#D4956A');
+    fc(cx-s*.12,cy-s*.02,s*.07,'#fff');
+    fc(cx+s*.12,cy-s*.02,s*.07,'#fff');
+    fc(cx-s*.12,cy-s*.02,s*.04,'#222');
+    fc(cx+s*.12,cy-s*.02,s*.04,'#222');
+    fe(cx,cy+s*.1,s*.1,s*.07,0,'#5C3D20');
+    ctx.strokeStyle='#5C3D20';ctx.lineWidth=1.5;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(cx-s*.04,cy+s*.17);ctx.lineTo(cx,cy+s*.13);ctx.lineTo(cx+s*.04,cy+s*.17);ctx.stroke();
+  }
+  else if(id==='penguin'){
+    // 企鵝 - black body, white belly, orange beak & feet
+    fc(cx,cy,s*.32,'#1A2A4A');
+    fe(cx,cy+s*.06,s*.18,s*.22,0,'#1A2A4A');
+    fe(cx,cy+s*.08,s*.12,s*.16,0,'#FAFAFA');
+    // eyes
+    fc(cx-s*.1,cy-s*.08,s*.05,'#fff');
+    fc(cx+s*.1,cy-s*.08,s*.05,'#fff');
+    fc(cx-s*.1,cy-s*.08,s*.03,'#111');
+    fc(cx+s*.1,cy-s*.08,s*.03,'#111');
+    fc(cx-s*.08,cy-s*.1,s*.015,'#fff');
+    fc(cx+s*.12,cy-s*.1,s*.015,'#fff');
+    // beak
+    ctx.fillStyle='#FF8C00';
+    ctx.beginPath();ctx.moveTo(cx-s*.05,cy+s*.02);ctx.lineTo(cx+s*.05,cy+s*.02);ctx.lineTo(cx,cy+s*.1);ctx.fill();
+    // wings
+    fe(cx-s*.3,cy+s*.04,s*.07,s*.18,-.3,'#1A2A4A');
+    fe(cx+s*.3,cy+s*.04,s*.07,s*.18,.3,'#1A2A4A');
+    // feet
+    fc(cx-s*.1,cy+s*.32,s*.06,'#FF8C00');
+    fc(cx+s*.1,cy+s*.32,s*.06,'#FF8C00');
+    ctx.fillStyle='#FF8C00';
+    ctx.beginPath();ctx.moveTo(cx-s*.16,cy+s*.34);ctx.lineTo(cx-s*.04,cy+s*.34);ctx.lineTo(cx-s*.1,cy+s*.3);ctx.fill();
+    ctx.beginPath();ctx.moveTo(cx+s*.04,cy+s*.34);ctx.lineTo(cx+s*.16,cy+s*.34);ctx.lineTo(cx+s*.1,cy+s*.3);ctx.fill();
+  }
+  else if(id==='dog'){
+    // 狗狗
+    fe(cx-s*.3,cy+s*.02,s*.12,s*.22,-0.3,'#C8863A');
+    fe(cx+s*.3,cy+s*.02,s*.12,s*.22,0.3,'#C8863A');
+    fc(cx,cy,s*.3,'#DDA05A');
+    fe(cx,cy+s*.1,s*.18,s*.12,0,'#C8863A');
+    fc(cx-s*.12,cy-s*.05,s*.055,'#333');
+    fc(cx+s*.12,cy-s*.05,s*.055,'#333');
+    fc(cx-s*.1,cy-s*.07,s*.02,'#fff');
+    fc(cx+s*.14,cy-s*.07,s*.02,'#fff');
+    fe(cx,cy+s*.06,s*.07,s*.05,0,'#333');
+    ctx.strokeStyle='rgba(0,0,0,0.2)';ctx.lineWidth=1.5;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(cx-s*.04,cy+s*.13);ctx.lineTo(cx,cy+s*.09);ctx.lineTo(cx+s*.04,cy+s*.13);ctx.stroke();
+  }
+  else if(id==='car'){
+    // 汽車
+    rr(cx-s*.38,cy-s*.04,s*.76,s*.28,8,'#E53935');
+    rr(cx-s*.24,cy-s*.28,s*.48,s*.28,8,'#EF5350');
+    rr(cx-s*.2,cy-s*.24,s*.16,s*.18,4,'#B3E5FC');
+    rr(cx+s*.04,cy-s*.24,s*.16,s*.18,4,'#B3E5FC');
+    ctx.strokeStyle='rgba(255,255,255,0.4)';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(cx,cy-s*.06);ctx.lineTo(cx,cy+s*.22);ctx.stroke();
+    fc(cx-s*.24,cy+s*.22,s*.1,'#333');
+    fc(cx+s*.24,cy+s*.22,s*.1,'#333');
+    fc(cx-s*.24,cy+s*.22,s*.05,'#999');
+    fc(cx+s*.24,cy+s*.22,s*.05,'#999');
+    fe(cx+s*.36,cy+s*.04,s*.04,s*.06,0,'#FFD700');
+  }
+  else if(id==='monkey'){
+    // 猴子
+    fc(cx-s*.32,cy,s*.16,'#A0522D');
+    fc(cx+s*.32,cy,s*.16,'#A0522D');
+    fc(cx-s*.32,cy,s*.1,'#DEB887');
+    fc(cx+s*.32,cy,s*.1,'#DEB887');
+    fc(cx,cy-s*.04,s*.3,'#8B4513');
+    fe(cx,cy+s*.06,s*.2,s*.18,0,'#DEB887');
+    fc(cx-s*.1,cy-s*.08,s*.05,'#333');
+    fc(cx+s*.1,cy-s*.08,s*.05,'#333');
+    fc(cx-s*.1,cy-s*.08,s*.02,'#fff');
+    fc(cx+s*.12,cy-s*.08,s*.02,'#fff');
+    fc(cx-s*.06,cy+s*.06,s*.03,'#5C3317');
+    fc(cx+s*.06,cy+s*.06,s*.03,'#5C3317');
+    ctx.strokeStyle='#8B6040';ctx.lineWidth=1.5;ctx.lineCap='round';
+    ctx.beginPath();ctx.arc(cx,cy+s*.12,s*.06,0.2,Math.PI-0.2);ctx.stroke();
+  }
+  else if(id==='rabbit'){
+    // 兔子
+    fe(cx-s*.14,cy-s*.3,s*.07,s*.2,-.15,'#E8A8C0');
+    fe(cx+s*.14,cy-s*.3,s*.07,s*.2,.15,'#E8A8C0');
+    fe(cx-s*.14,cy-s*.3,s*.04,s*.15,-.15,'#FF9AB0');
+    fe(cx+s*.14,cy-s*.3,s*.04,s*.15,.15,'#FF9AB0');
+    fc(cx,cy+s*.02,s*.3,'#F8D4E4');
+    fc(cx-s*.12,cy-s*.04,s*.07,'#fff');
+    fc(cx+s*.12,cy-s*.04,s*.07,'#fff');
+    fc(cx-s*.12,cy-s*.04,s*.04,'#B040A0');
+    fc(cx+s*.12,cy-s*.04,s*.04,'#B040A0');
+    fc(cx-s*.12,cy-s*.04,s*.02,'#fff');
+    fc(cx+s*.12,cy-s*.04,s*.02,'#fff');
+    fe(cx,cy+s*.08,s*.06,s*.04,0,'#E08098');
+    ctx.strokeStyle='rgba(0,0,0,0.2)';ctx.lineWidth=1.5;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(cx-s*.04,cy+s*.14);ctx.lineTo(cx,cy+s*.1);ctx.lineTo(cx+s*.04,cy+s*.14);ctx.stroke();
+  }
+  else if(id==='star'){
+    // 星星
+    const r1=s*.38,r2=s*.16;
+    ctx.fillStyle='#FFD700';
+    ctx.shadowColor='rgba(255,165,0,0.6)';ctx.shadowBlur=10;
+    ctx.beginPath();
+    for(let i=0;i<5;i++){
+      const a1=i*4*Math.PI/5-Math.PI/2;
+      const a2=i*4*Math.PI/5+2*Math.PI/5-Math.PI/2;
+      if(i===0)ctx.moveTo(cx+r1*Math.cos(a1),cy+r1*Math.sin(a1));
+      else ctx.lineTo(cx+r1*Math.cos(a1),cy+r1*Math.sin(a1));
+      ctx.lineTo(cx+r2*Math.cos(a2),cy+r2*Math.sin(a2));
+    }
+    ctx.closePath();ctx.fill();ctx.shadowBlur=0;
+    fc(cx-s*.1,cy-.02*s,s*.04,'#7050C0');
+    fc(cx+s*.1,cy-.02*s,s*.04,'#7050C0');
+    as(cx,cy+s*.06,s*.07,0.1,Math.PI-0.1,'#7050C0',2);
+  }
+  else if(id==='otter'){
+    // 海獺 - round chubby face, dark brown with light belly, holding a shell
+    fc(cx,cy,s*.32,'#6B4226');
+    fe(cx,cy+s*.06,s*.2,s*.16,0,'#C8A882');
+    // ears
+    fc(cx-s*.26,cy-s*.22,s*.1,'#6B4226');
+    fc(cx+s*.26,cy-s*.22,s*.1,'#6B4226');
+    fc(cx-s*.26,cy-s*.22,s*.06,'#A07050');
+    fc(cx+s*.26,cy-s*.22,s*.06,'#A07050');
+    // eyes
+    fc(cx-s*.11,cy-s*.06,s*.06,'#fff');
+    fc(cx+s*.11,cy-s*.06,s*.06,'#fff');
+    fc(cx-s*.11,cy-s*.06,s*.04,'#222');
+    fc(cx+s*.11,cy-s*.06,s*.04,'#222');
+    fc(cx-s*.09,cy-s*.08,s*.015,'#fff');
+    fc(cx+s*.13,cy-s*.08,s*.015,'#fff');
+    // nose
+    fc(cx,cy+s*.04,s*.04,'#3A2010');
+    // whiskers
+    ctx.strokeStyle='rgba(0,0,0,0.3)';ctx.lineWidth=1;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(cx-s*.18,cy+s*.06);ctx.lineTo(cx-s*.06,cy+s*.06);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cx+s*.06,cy+s*.06);ctx.lineTo(cx+s*.18,cy+s*.06);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cx-s*.18,cy+s*.1);ctx.lineTo(cx-s*.07,cy+s*.08);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cx+s*.07,cy+s*.08);ctx.lineTo(cx+s*.18,cy+s*.1);ctx.stroke();
+    // paws holding shell
+    fc(cx-s*.22,cy+s*.24,s*.07,'#6B4226');
+    fc(cx+s*.22,cy+s*.24,s*.07,'#6B4226');
+    // shell on belly
+    fc(cx,cy+s*.26,s*.09,'#E8D5B0');
+    ctx.strokeStyle='#B8A080';ctx.lineWidth=1;
+    for(let i=-1;i<=1;i++){
+      ctx.beginPath();ctx.arc(cx,cy+s*.26,s*.06,Math.PI+i*0.5,Math.PI+(i+1)*0.5);ctx.stroke();
+    }
+  }
+  else if(id==='alpaca'){
+    // 羊駝 - fluffy white head, long neck, big eyes, tuft on top
+    // neck
+    fe(cx,cy+s*.18,s*.12,s*.2,0,'#E8D8C0');
+    // head
+    fc(cx,cy-s*.06,s*.26,'#F0E8D8');
+    // fluffy tuft on head
+    fc(cx-s*.06,cy-s*.3,s*.08,'#E8D8C0');
+    fc(cx+s*.06,cy-s*.3,s*.08,'#E8D8C0');
+    fc(cx,cy-s*.34,s*.09,'#F0E8D8');
+    fc(cx,cy-s*.28,s*.07,'#F0E8D8');
+    // ears - long pointy
+    fe(cx-s*.22,cy-s*.24,s*.05,s*.12,-.2,'#E0C8B0');
+    fe(cx+s*.22,cy-s*.24,s*.05,s*.12,.2,'#E0C8B0');
+    fe(cx-s*.22,cy-s*.24,s*.03,s*.08,-.2,'#F5C0C0');
+    fe(cx+s*.22,cy-s*.24,s*.03,s*.08,.2,'#F5C0C0');
+    // big eyes
+    fc(cx-s*.11,cy-s*.08,s*.07,'#fff');
+    fc(cx+s*.11,cy-s*.08,s*.07,'#fff');
+    fc(cx-s*.11,cy-s*.08,s*.045,'#4A3020');
+    fc(cx+s*.11,cy-s*.08,s*.045,'#4A3020');
+    fc(cx-s*.09,cy-s*.1,s*.02,'#fff');
+    fc(cx+s*.13,cy-s*.1,s*.02,'#fff');
+    // cute nose
+    fe(cx,cy+s*.04,s*.04,s*.03,0,'#D4A0A0');
+    // smile
+    as(cx,cy+s*.07,s*.05,0.2,Math.PI-0.2,'#C09080',1.5);
+  }
+  else if(id==='giraffe'){
+    // 長頸鹿 - long neck, spotted pattern, horns (ossicones)
+    // neck
+    fe(cx,cy+s*.05,s*.1,s*.28,0,'#E8A020');
+    // spots on neck
+    fc(cx-s*.04,cy-s*.06,s*.04,'#C07000');
+    fc(cx+s*.05,cy+s*.06,s*.04,'#C07000');
+    fc(cx-s*.03,cy+s*.17,s*.03,'#C07000');
+    // head
+    fc(cx,cy-s*.22,s*.2,'#EDB030');
+    // ossicones (horns)
+    ctx.fillStyle='#C07818';
+    ctx.fillRect(cx-s*.1,cy-s*.46,s*.04,s*.14);
+    ctx.fillRect(cx+s*.06,cy-s*.46,s*.04,s*.14);
+    fc(cx-s*.08,cy-s*.46,s*.04,'#8B5010');
+    fc(cx+s*.08,cy-s*.46,s*.04,'#8B5010');
+    // ears
+    fe(cx-s*.22,cy-s*.24,s*.06,s*.1,-.3,'#EDB030');
+    fe(cx+s*.22,cy-s*.24,s*.06,s*.1,.3,'#EDB030');
+    fe(cx-s*.22,cy-s*.24,s*.03,s*.06,-.3,'#F5C0A0');
+    fe(cx+s*.22,cy-s*.24,s*.03,s*.06,.3,'#F5C0A0');
+    // eyes
+    fc(cx-s*.1,cy-s*.26,s*.05,'#fff');
+    fc(cx+s*.1,cy-s*.26,s*.05,'#fff');
+    fc(cx-s*.1,cy-s*.26,s*.03,'#333');
+    fc(cx+s*.1,cy-s*.26,s*.03,'#333');
+    fc(cx-s*.08,cy-s*.28,s*.012,'#fff');
+    fc(cx+s*.12,cy-s*.28,s*.012,'#fff');
+    // snout
+    fe(cx,cy-s*.14,s*.1,s*.07,0,'#D4901C');
+    fc(cx-s*.04,cy-s*.13,s*.025,'#7A4010');
+    fc(cx+s*.04,cy-s*.13,s*.025,'#7A4010');
+  }
+}
+
+// ============================================================
+// UI STATE
+// ============================================================
+let selectedPattern = null;
+let selectedGender = null;
+
+function initPatternGrid(){
+  const grid = document.getElementById('patternGrid');
+  PATTERNS.forEach(p => {
+    const div = document.createElement('div');
+    div.className = 'pattern-option';
+    div.id = 'pat-' + p.id;
+    div.onclick = () => selectPattern(p.id);
+    const cv = document.createElement('canvas');
+    cv.width = 100; cv.height = 100;
+    drawIcon(cv.getContext("2d"), p.id, 100);
+    const sp = document.createElement('span');
+    sp.textContent = p.name;
+    div.appendChild(cv); div.appendChild(sp);
+    grid.appendChild(div);
+  });
+}
+
+function selectPattern(id){
+  selectedPattern = id;
+  document.querySelectorAll('.pattern-option').forEach(e=>e.classList.remove('selected'));
+  document.getElementById('pat-'+id).classList.add('selected');
+}
+
+function selectGender(btn){
+  selectedGender = btn.dataset.gender;
+  document.querySelectorAll('.gender-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ============================================================
+// FORM SUBMIT
+// ============================================================
+function submitForm(){
+  const nick = document.getElementById('nickname').value.trim();
+  const bday = document.getElementById('birthday').value;
+  if(!nick){showAlert('請輸入你的暱稱！🌱');return;}
+  if(!bday){showAlert('請輸入你的生日！🎂');return;}
+  if(!selectedGender){showAlert('請選擇性別！🌸');return;}
+  if(!selectedPattern){showAlert('請選擇喜歡的圖案！🎨');return;}
+  const birthDate = new Date(bday);
+  const today = new Date();
+  if(birthDate > today){showAlert('生日不能是未來的日期哦！');return;}
+  showLifeGrid(nick, birthDate, selectedPattern);
+}
+
+function showAlert(msg){
+  const old = document.querySelector('.custom-alert');
+  if(old) old.remove();
+  const el = document.createElement('div');
+  el.className='custom-alert';
+  el.innerHTML = '<div style="font-size:1.6rem;margin-bottom:8px">🌸</div>' + msg;
+  document.body.appendChild(el);
+  requestAnimationFrame(()=>{el.style.transform='translate(-50%,-50%) scale(1)';});
+  setTimeout(()=>{el.style.opacity='0';setTimeout(()=>el.remove(),400);},2200);
+}
+
+// ============================================================
+// LIFE GRID
+// ============================================================
+function showLifeGrid(nick, birthDate, patId){
+  const pattern = PATTERNS.find(p=>p.id===patId);
+  const today = new Date(); today.setHours(0,0,0,0);
+  birthDate.setHours(0,0,0,0);
+  const daysPassed = Math.max(1, Math.floor((today-birthDate)/86400000)+1);
+  const totalDays = 36500;
+  const remain = Math.max(0, totalDays-daysPassed);
+  const pct = Math.min(100,(daysPassed/totalDays*100)).toFixed(1);
+  const yrs = (daysPassed/365.25).toFixed(1);
+
+  document.getElementById('gridTitle').textContent = nick + ' 的生命格子';
+  document.getElementById('statLived').textContent = daysPassed.toLocaleString();
+  document.getElementById('statRemain').textContent = remain.toLocaleString();
+  document.getElementById('statPercent').textContent = pct + '%';
+  document.getElementById('statYears').textContent = yrs + ' 年';
+  document.getElementById('legendPast').style.background = pattern.color;
+  document.getElementById('legendFuture').style.background = pattern.light;
+
+  // 動物頭像
+  const heroCV = document.getElementById('heroAnimal');
+  if(heroCV){ drawIcon(heroCV.getContext('2d'), pattern.id, 100); }
+
+  // 進度條（延遲觸發動畫）
+  setTimeout(()=>{
+    const fill = document.getElementById('progressFill');
+    const label = document.getElementById('progressLabel');
+    if(fill){ fill.style.width = pct + '%'; fill.style.background = 'rgba(255,255,255,0.88)'; }
+    if(label){ label.textContent = pct + '%'; }
+  }, 900);
+
+  document.body.style.background = pattern.bg;
+  spawnDots(pattern.color);
+
+  const p1 = document.getElementById('page1');
+  p1.classList.add('fade-out');
+  setTimeout(()=>{
+    p1.style.display='none';
+    const p2 = document.getElementById('page2');
+    p2.style.display='block';
+    document.getElementById('musicBtn').style.display='block';
+    document.getElementById('backBtn').style.display='block';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      p2.classList.add('visible');
+      drawLifeGrid(daysPassed, totalDays, pattern);
+    }));
+    startMusic();
+  },800);
+}
+
+function drawLifeGrid(daysPassed, totalDays, pattern){
+  const canvas = document.getElementById('lifeCanvas');
+  const isMobile = window.innerWidth <= 600;
+  // 手機直向: 52欄(週)×100列(年) ; 桌機: 365欄×100列
+  const cols = isMobile ? 52 : 365;
+  const rows = isMobile ? Math.ceil(totalDays / cols) : 100;
+  const vpW = Math.min(window.innerWidth - (isMobile ? 20 : 32), isMobile ? 420 : 960);
+  const cw = Math.max(1.2, vpW / cols);
+  const ch = isMobile ? cw * 1.6 : cw * 1.55;
+  const gap = Math.min(0.8, cw * 0.18);
+
+  canvas.width  = Math.ceil(cols * (cw + gap));
+  canvas.height = Math.ceil(rows * (ch + gap));
+
+  const ctx = canvas.getContext('2d');
+
+  // Watermark icon
+  const wmSize = Math.min(canvas.width, canvas.height) * 0.6;
+  const wmc = document.createElement('canvas');
+  wmc.width = wmc.height = wmSize;
+  drawIcon(wmc.getContext('2d'), pattern.id, wmSize);
+  ctx.save();
+  ctx.globalAlpha = 0.07;
+  ctx.drawImage(wmc,(canvas.width-wmSize)/2,(canvas.height-wmSize)/2,wmSize,wmSize);
+  ctx.restore();
+
+  // Draw cells
+  for(let row=0;row<rows;row++){
+    for(let col=0;col<cols;col++){
+      const day = row*cols+col+1;
+      if(day > totalDays) break;
+      const x = col*(cw+gap);
+      const y = row*(ch+gap);
+      let fill;
+      if(day < daysPassed)        fill = pattern.color;
+      else if(day === daysPassed)  fill = '#FFFFFF';
+      else                         fill = pattern.light;
+      ctx.fillStyle = fill;
+      ctx.fillRect(x, y, cw, ch);
+    }
+  }
+
+  // --- 互動提示 ---
+  const tip = document.getElementById('tooltip');
+
+  function getDay(mx, my){
+    const col = Math.floor(mx/(cw+gap));
+    const row = Math.floor(my/(ch+gap));
+    if(col<0||col>=cols||row<0||row>=rows) return null;
+    const day = row*cols+col+1;
+    if(day>totalDays) return null;
+    return {day, col, row};
+  }
+  function showTip(day, px, py){
+    const yr  = Math.floor((day-1)/365)+1;
+    const doy = ((day-1)%365)+1;
+    const isP = day<daysPassed, isT=day===daysPassed;
+    tip.style.display='block';
+    tip.style.left = Math.min(px+14, window.innerWidth-160)+'px';
+    tip.style.top  = Math.max(py-56, 8)+'px';
+    tip.innerHTML  = `第 ${day.toLocaleString()} 天 ${isT?'📍今天':isP?'✅已過去':'🌟未來'}<br>第 ${yr} 年，第 ${doy} 天`;
+  }
+
+  // 滑鼠（桌機）
+  canvas.addEventListener('mousemove', e=>{
+    const rect=canvas.getBoundingClientRect();
+    const sx=canvas.width/rect.width, sy=canvas.height/rect.height;
+    const d=getDay((e.clientX-rect.left)*sx,(e.clientY-rect.top)*sy);
+    if(d) showTip(d.day,e.clientX,e.clientY);
+    else tip.style.display='none';
+  });
+  canvas.addEventListener('mouseleave',()=>{tip.style.display='none';});
+
+  // 觸控（手機）
+  canvas.addEventListener('touchstart', e=>{
+    e.preventDefault();
+    const t=e.touches[0];
+    const rect=canvas.getBoundingClientRect();
+    const sx=canvas.width/rect.width, sy=canvas.height/rect.height;
+    const d=getDay((t.clientX-rect.left)*sx,(t.clientY-rect.top)*sy);
+    if(d){
+      showTip(d.day, t.clientX, t.clientY);
+      setTimeout(()=>{tip.style.display='none';},2200);
+    }
+  },{passive:false});
+}
+
+// ============================================================
+// FLOATING DOTS
+// ============================================================
+function spawnDots(color){
+  const container = document.getElementById('floatingDots');
+  container.innerHTML='';
+  for(let i=0;i<18;i++){
+    const d = document.createElement('div');
+    d.className='dot';
+    const size = 8+Math.random()*30;
+    d.style.cssText=`
+      width:${size}px;height:${size}px;
+      background:${color};
+      left:${Math.random()*100}%;
+      animation-duration:${8+Math.random()*14}s;
+      animation-delay:${Math.random()*8}s;
+    `;
+    container.appendChild(d);
+  }
+}
+
+// ============================================================
+// WEB AUDIO - PIANO MELODY (Totoro-inspired)
+// ============================================================
+let audioCtx=null, musicPlaying=false, nextNoteTime=0;
+let melodyIdx=0, schedHandle=null;
+
+// Gentle pentatonic melody inspired by Studio Ghibli style
+const MELODY=[
+  ['G4',.5],['E4',.25],['G4',.5],['A4',.5],['G4',.5],['E4',.75],
+  ['C4',.5],['D4',.25],['E4',.5],['G4',.5],['E4',.5],['D4',.75],
+  ['C4',.5],['E4',.5],['G4',.5],['A4',.5],['G4',.5],['E4',.5],
+  ['D4',.5],['C4',.5],['D4',.25],['E4',.5],['C4',1.0],
+  ['G3',.5],['A3',.5],['C4',.5],['D4',.5],['E4',.5],['G4',.5],
+  ['E4',.5],['D4',.5],['C4',.5],['D4',.5],['E4',1.0],
+  ['A4',.5],['G4',.25],['E4',.5],['G4',.5],['A4',.5],['C5',.75],
+  ['B4',.5],['A4',.25],['G4',.5],['E4',.5],['D4',.5],['C4',1.2],
+];
+
+// Chord accompaniment
+const CHORDS=[
+  [['C3','G3','E4'],2.0],[['F3','A3','C4'],2.0],
+  [['G3','B3','D4'],2.0],[['C3','E3','G3'],2.0],
+  [['A2','E3','A3'],2.0],[['F3','C4','F4'],2.0],
+];
+
+const FREQS={
+  'A2':110.00,'C3':130.81,'D3':146.83,'E3':164.81,'F3':174.61,
+  'G3':196.00,'A3':220.00,'B3':246.94,
+  'C4':261.63,'D4':293.66,'E4':329.63,'F4':349.23,
+  'G4':392.00,'A4':440.00,'B4':493.88,'C5':523.25,
+};
+
+function playPianoNote(freq, t, dur, vol=0.25){
+  if(!audioCtx||!musicPlaying) return;
+  const osc  = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  const filt = audioCtx.createBiquadFilter();
+  filt.type='lowpass'; filt.frequency.value=3000;
+
+  osc.type='triangle';
+  osc.frequency.setValueAtTime(freq,t);
+
+  gain.gain.setValueAtTime(0,t);
+  gain.gain.linearRampToValueAtTime(vol,t+0.02);
+  gain.gain.setValueAtTime(vol*0.6,t+0.06);
+  gain.gain.exponentialRampToValueAtTime(0.001,t+Math.max(dur*0.85,0.1));
+
+  osc.connect(filt); filt.connect(gain); gain.connect(audioCtx.destination);
+  osc.start(t); osc.stop(t+dur+0.05);
+}
+
+function scheduleMusic(){
+  if(!musicPlaying) return;
+  const lookahead=0.15, schedInterval=80;
+  while(nextNoteTime < audioCtx.currentTime + lookahead){
+    const [note,dur] = MELODY[melodyIdx % MELODY.length];
+    const beatDur = dur*0.55;
+    if(FREQS[note]) playPianoNote(FREQS[note], nextNoteTime, beatDur, 0.22);
+
+    // Chord every few beats
+    if(melodyIdx % 8 === 0){
+      const chord = CHORDS[Math.floor(melodyIdx/8) % CHORDS.length][0];
+      chord.forEach(n=>{if(FREQS[n]) playPianoNote(FREQS[n],nextNoteTime,1.5,0.06);});
+    }
+    nextNoteTime += beatDur;
+    melodyIdx++;
+  }
+  schedHandle = setTimeout(scheduleMusic, schedInterval);
+}
+
+function startMusic(){
+  if(musicPlaying) return;
+  try{
+    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==='suspended') audioCtx.resume();
+    musicPlaying=true;
+    nextNoteTime=audioCtx.currentTime+0.1;
+    melodyIdx=0;
+    scheduleMusic();
+    document.getElementById('musicBtn').textContent='🎵';
+  }catch(e){console.log('Audio not available');}
+}
+
+function toggleMusic(){
+  if(!audioCtx){startMusic();return;}
+  if(musicPlaying){
+    musicPlaying=false;
+    clearTimeout(schedHandle);
+    audioCtx.suspend();
+    document.getElementById('musicBtn').textContent='🔇';
+  } else {
+    musicPlaying=true;
+    audioCtx.resume();
+    nextNoteTime=audioCtx.currentTime+0.1;
+    scheduleMusic();
+    document.getElementById('musicBtn').textContent='🎵';
+  }
+}
+
+// ============================================================
+// BACK BUTTON
+// ============================================================
+function goBack(){
+  musicPlaying=false;
+  clearTimeout(schedHandle);
+  if(audioCtx) audioCtx.suspend();
+  document.getElementById('musicBtn').style.display='none';
+  document.getElementById('backBtn').style.display='none';
+  const p2=document.getElementById('page2');
+  p2.classList.remove('visible');
+  setTimeout(()=>{
+    p2.style.display='none';
+    document.getElementById('floatingDots').innerHTML='';
+    document.body.style.background='var(--bg)';
+    const p1=document.getElementById('page1');
+    p1.style.display='flex';
+    p1.classList.remove('fade-out');
+  },500);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+initPatternGrid();
+document.getElementById('birthday').max = new Date().toISOString().split('T')[0];
+
+// Init stars
+(function initStars(){
+  const bg = document.getElementById('starsBg');
+  if(!bg) return;
+  for(let i=0;i<35;i++){
+    const s = document.createElement('div');
+    s.className='star-twinkle';
+    const size = 2+Math.random()*5;
+    s.style.cssText=`width:${size}px;height:${size}px;left:${Math.random()*100}%;top:${Math.random()*100}%;animation-duration:${1.5+Math.random()*3}s;animation-delay:${Math.random()*3}s;`;
+    bg.appendChild(s);
+  }
+})();
+
+// Enter key support
+document.addEventListener('keydown', e=>{
+  if(e.key==='Enter'&&document.getElementById('page1').style.display!=='none') submitForm();
+});
+</script>
+</body>
+</html>
